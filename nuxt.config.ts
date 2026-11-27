@@ -67,7 +67,7 @@ export default defineNuxtConfig({
 
   content: {
     highlight: {
-      theme: { default: 'github-light', dark: 'github-dark' },
+      theme: 'github-light',
       langs: ['vue', 'typescript', 'javascript', 'bash', 'json', 'css', 'html'],
     },
     markdown: {

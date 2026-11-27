@@ -3,6 +3,18 @@
   "_verifiedOn": "2026-09-26",
   "articles": [
     {
+      "slug": "angular-shared-library-micro-frontend",
+      "title": "I Published an Angular Shared Library for Our Micro-Frontend Shell — Here's Every Trap That Bit Me",
+      "publication": "Personal",
+      "date": null,
+      "approxDate": "2026",
+      "url": "https://medium.com/@19it197.akashbhai.chauhan/i-published-an-angular-shared-library-for-our-micro-frontend-shell-heres-every-trap-that-bit-me-4d0043378e8d",
+      "summary": null,
+      "coverImage": null,
+      "featured": false,
+      "_note": "Added 2026-11-27. Follow-up to the micro-frontend shell article. Exact date comes from the RSS feed at build time; summary to be written by hand from the article."
+    },
+    {
       "slug": "angular-micro-frontend-shell",
       "title": "I Converted a Production Angular App to a Micro-Frontend Shell — Here's Every Wall I Hit",
       "publication": "Personal",

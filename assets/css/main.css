@@ -4,13 +4,7 @@
 
 /**
  * Palette as CSS custom properties (RGB triplets, so Tailwind can still apply
- * opacity modifiers like bg-ink-50/30).
- *
- * The ink ramp INVERTS in dark mode: ink-950 is the darkest colour on light
- * backgrounds and the lightest on dark ones. That keeps every existing utility
- * semantically correct — text-ink-900 is "strong text" in both themes, and
- * bg-ink-50 is "subtly raised surface" in both — with no dark: variants to
- * maintain across components.
+ * opacity modifiers like bg-ink-50/30). The site is light only.
  */
 @layer base {
   :root {
@@ -42,36 +36,6 @@
     --signal-50: 236 253 245;
     --signal-100: 209 250 229;
     --signal-600: 4 108 78; /* 4.9:1 on white */
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-
-      --ink-0: 18 18 16;
-      --ink-50: 28 28 25;
-      --ink-100: 42 42 38;
-      --ink-200: 58 58 53;
-      --ink-300: 85 84 78;
-      --ink-400: 140 138 129;
-      --ink-500: 151 149 140;
-      --ink-600: 179 177 168;
-      --ink-700: 203 201 192;
-      --ink-800: 222 220 212;
-      --ink-900: 239 238 232;
-      --ink-950: 247 246 242;
-
-      --accent-50: 42 23 16;
-      --accent-100: 61 33 23;
-      --accent-400: 200 106 60;
-      --accent-500: 216 130 84;
-      --accent-600: 232 158 112; /* 7.9:1 on --ink-0 */
-      --accent-700: 243 186 148;
-
-      --signal-50: 22 40 33;
-      --signal-100: 30 58 47;
-      --signal-600: 110 214 168;
-    }
   }
 
   body {

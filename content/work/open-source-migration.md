@@ -52,6 +52,17 @@ groups. Several shared a root cause, so single fixes cleared multiple reported e
 **Built notification UI over WebSockets**, and integrated a third-party analytics product for usage
 tracking.
 
+**Planned the next upstream sync before touching it.** Our fork carries its own changes, so pulling
+in upstream releases is a risk of its own. I mapped all 291 upstream commits between our fork point
+and the target release against the 763 files we had customised. Each one was marked as clean,
+low-risk overlap or real conflict, with a merge method for each, before any code was merged.
+
+**Added security scanning to CI** for the frontend, using Gitleaks for leaked secrets and Trivy for
+vulnerable dependencies.
+
+**Built usage limits for the built-in AI assistant**, with daily and monthly tracking, admin controls
+for credits, and a feature flag to switch enforcement on.
+
 **Wrote handover documentation** — issue workflows, debugging guides and log analysis notes for
 whoever picked the work up next.
 

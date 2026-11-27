@@ -34,8 +34,8 @@ const toolsByContext = [
   },
   {
     context: 'React',
-    where: null,
-    tools: ['React', 'TanStack Query', 'Redux Toolkit'],
+    where: { label: 'Seat-booking tool case study', to: '/work/seat-booking-tool' },
+    tools: ['React', 'Next.js', 'Apollo GraphQL', 'TanStack Query', 'Redux Toolkit'],
   },
   {
     context: 'Styling and UI',
@@ -50,7 +50,7 @@ const toolsByContext = [
   {
     context: 'Testing and tooling',
     where: null,
-    tools: ['Jest', 'Vue Test Utils', 'Turborepo', 'Git', 'PWA'],
+    tools: ['Jest', 'Vitest', 'Vue Test Utils', 'Sentry', 'Turborepo', 'Git', 'PWA'],
   },
 ]
 </script>
@@ -214,8 +214,15 @@ const toolsByContext = [
             out from scratch.
           </p>
           <p>
+            In 2026 I put together a ten-session micro-training on Node.js streams for my team.
+            Each session covers one idea, from events and backpressure to aborting async work,
+            and ties it to where it shows up in our own production code.
+          </p>
+          <p>
             I also maintain an internal prompt library used by the Vue.js team at
-            {{ profile.company }}.
+            {{ profile.company }}. On my own project, I set up a shared AI workflow with
+            project knowledge files and written rules, so every change is still reviewed and
+            owned by a person.
           </p>
         </div>
 

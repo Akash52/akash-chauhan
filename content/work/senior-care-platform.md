@@ -1,9 +1,9 @@
 ---
-title: 'Offline media in a legacy senior-care platform'
-description: 'Made a communication platform work on unreliable connections with an IndexedDB media cache and a fallback for expired S3 URLs, and fixed a popup bug caused by a timer attached to reused DOM.'
-tags: ['JavaScript', 'jQuery', 'IndexedDB', 'AWS S3', 'Legacy']
+title: 'Keeping a legacy senior-care platform reliable in production'
+description: 'A year on a live platform used by older adults in care homes: offline media, expired S3 links that broke video playback, tablets that hung on start-up, and an admin portal for tracking every email and SMS.'
+tags: ['JavaScript', 'jQuery', 'IndexedDB', 'AWS S3', 'Nuxt 3', 'Legacy']
 role: 'Frontend engineer'
-duration: '3 months'
+duration: '12 months'
 client: 'A US senior-care communication platform'
 # Client not named: no written permission on file. Descriptive label instead.
 client_named: false
@@ -14,43 +14,76 @@ order: 3
 
 ## Context
 
-A communication platform used in senior-care settings, where families and staff share photos and
-video messages with residents. An older codebase — jQuery still doing real work in it — with
-production users who were not going to wait for a rewrite.
+A communication platform used in senior-care settings. Each resident has a dedicated Android tablet,
+and families and care staff share photos, videos, reminders and video calls with them. The tablet
+app is a web layer inside a native Android wrapper, written in older JavaScript with jQuery still
+doing real work, and some tablets run WebViews older than Chrome 80. There is also a Nuxt 3 portal
+for the care agencies.
+
+I own the web side of the tablet app and its production releases, and I build features on the
+agency portal.
 
 Client details are withheld here; I do not have written permission to name them.
 
-## The hard problem
+## The hard problems
 
-Two things, both about state that outlives the code that created it.
+Almost all of them came down to state that outlives the code that created it.
 
-Media was served from S3 behind pre-signed URLs, which expire. The application fetched a URL,
-held onto it, and used it later — so a page open long enough would try to load media through a link
-that was no longer valid. On top of that, the connections in these buildings were not reliable, and
-reloading media that had already been viewed was wasteful and often failed.
+**Expired video links.** Media is served from S3 through pre-signed links that expire. Scheduled
+videos almost always failed, because the link was saved when the schedule was created and replayed
+hours or days later. Gallery taps and remote play failed some of the time, depending only on how
+long ago the list had loaded. The screen just went black, so nobody could see a pattern.
 
-Separately, a popup was appearing at the wrong moment and for the wrong record.
+**A tablet that waited 19 hours on its loading screen.** The native app waits for the web page to
+say it is ready. Our readiness check and our logging were both created only after every file on the
+page finished loading. One file never finished after the Wi-Fi came back, so the tablet waited
+forever and sent us no logs.
+
+**Users logged out without reason**, and **timers firing after their screen had gone**. That covered
+a slideshow that restarted during video playback, an alarm that rang again after it was dismissed,
+and a popup that showed up for the wrong record.
 
 ## What I did
 
-**Cached media in IndexedDB, offline-first.** Media already fetched gets served from local storage
-rather than re-requested, so a poor connection degrades the experience instead of breaking it.
+**Checked every link before playing it.** Before a video is handed to the native player, its link is
+checked and refreshed if it has expired. Links that are clearly expired skip the network check
+altogether. The test suite (112 checks) pulls the functions out of the real shipped files by name.
+If someone renames one, the test fails instead of passing against an old copy.
 
-**Added a fallback for expired S3 URLs.** Rather than treating a URL as permanent, an expired link
-triggers a re-fetch of a fresh pre-signed URL and retries, transparently. The fix is in how the
-application treats URL lifetime, not in extending the expiry.
+**Removed credentials from the logs.** While tracing the links, I found that full signed URLs,
+including AWS session tokens, were being written to the device logs. On a sample day that was about
+11% of all log data. I stripped them.
 
-**Traced the popup bug to a timer on reused DOM.** The element the timer was attached to was being
-recycled rather than recreated, so the old timer survived and fired against whatever record
-occupied that node next. It looked like a race condition and was not one — it was a lifecycle
-assumption that stopped being true once the list started reusing nodes. The fix was clearing the
-timer at the point the node is reused.
+**Made start-up observable.** The readiness check now answers from the first line of the script.
+The page records which start-up step it reached and when. If it gets stuck before logging is
+available, it saves that status and reports it on the next successful load. API retries are capped
+so the request queue can't lock up.
+
+**Logged first, then fixed.** For the logouts, I added logging before changing anything. It showed
+two separate causes: one 401 response cleared the whole session, and an old rollback flag was still
+active.
+
+**Gated features on what the device can actually run.** A new Vimeo-based travel video feature
+stays hidden on tablets whose WebView can't parse the player. If the player fails to start anyway,
+the tablet shows a clear message instead of a black screen.
+
+**Cached media in IndexedDB** so that repeat views work on poor connections. I also cleared
+timers at the point their element is reused or their screen closes, which fixed the slideshow, the
+alarm and the popup at the cause.
+
+**On the agency portal**, I built a page that lists every email and SMS the system has sent, why a
+message failed, and lets an admin correct the address and resend it. I also added remote logging
+for every portal feature, with rate limiting and a runbook.
+
+**Wrote it down.** I wrote a post-incident report for the video link issue, a QA guide, notes for
+the backend and mobile teams, and feature documentation for both codebases.
 
 ## Outcome
 
-Media loads from cache on repeat views and recovers on its own when a URL expires, rather than
-showing a broken asset. The popup fires against the record it belongs to.
+Videos no longer go black because a link expired. They are refreshed before playback, and the test
+suite guards that path. A tablet that gets stuck on start-up now reports where and why. The logout
+and timer bugs were fixed at their cause, and credentials no longer reach the logs.
 
 ## Stack
 
-JavaScript, jQuery, IndexedDB, AWS S3 pre-signed URLs.
+JavaScript (ES5), jQuery, IndexedDB, AWS S3 pre-signed URLs, Android WebView, Nuxt 3, Vitest.
